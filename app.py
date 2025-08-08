@@ -8,7 +8,22 @@ from langchain_groq import ChatGroq
 from langchain.chains import RetrievalQA
 from pinecone import Pinecone
 from fastapi.middleware.cors import CORSMiddleware
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
+from fastapi import FastAPI
+from pydantic import BaseModel
+from typing import List
+from langchain_huggingface import HuggingFaceEmbeddings  # updated import
+
+class HackRxRequest(BaseModel):
+    pdf_url: str
+    questions: List[str]
+
+app = FastAPI()
+
+@app.post("/hackrx/run")
+async def run_hackrx(payload: HackRxRequest):
+    return {"pdf_url": payload.pdf_url, "questions": payload.questions}
+
 
 
 # Initialize FastAPI
@@ -110,4 +125,13 @@ async def run_hackrx(payload: HackRxRequest):
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000, reload=True)
+
+
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def read_root():
+    return {"message": "Hello from Render"}
 
